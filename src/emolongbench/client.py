@@ -16,6 +16,27 @@ from typing import Any
 import requests
 
 
+def _load_dotenv(path: str = ".env") -> None:
+    """Load a minimal ``KEY=value`` file without overriding the environment."""
+    if not os.path.exists(path):
+        return
+    try:
+        with open(path, encoding="utf-8") as handle:
+            for raw in handle:
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key, value = key.strip(), value.strip().strip('"').strip("'")
+                if key and key not in os.environ:
+                    os.environ[key] = value
+    except OSError:
+        return
+
+
+_load_dotenv()
+
+
 class APIError(RuntimeError):
     """An API request failed or returned an unusable response."""
 
