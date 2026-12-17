@@ -1,17 +1,20 @@
-"""Run a private-card evaluation without publishing the cards.
+"""Run a bounded private-card evaluation without publishing the cards.
 
-The target assistant is supplied as an OpenAI-compatible endpoint. Profiles
-are read from a local directory that is expected to be mounted at runtime.
-Only generated dialogue traces and aggregate scores are written to output.
+Profile files are read only by the operator. The output is intentionally
+anonymous and contains aggregate summaries rather than profile text or raw
+transcripts.
 """
 
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
+import socket
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -21,10 +24,33 @@ from emolongbench.judge import Judge, JudgeConfig  # noqa: E402
 from emolongbench.metrics import summarize_trace  # noqa: E402
 from emolongbench.simulator import PersonaSimulator, SimulationConfig, load_profile  # noqa: E402
 
+MAX_PROFILES = 100
+MAX_TURNS = 120
+
+
+def _validate_target_url(value: str) -> str:
+    parsed = urlparse(value)
+    if parsed.scheme != "https" and os.getenv("ALLOW_INSECURE_TARGET") != "1":
+        raise SystemExit("target base URL must use https://")
+    if parsed.username or parsed.password or not parsed.hostname:
+        raise SystemExit("target base URL must not contain credentials")
+    # Avoid sending participant-provided requests to loopback, link-local, or
+    # RFC1918 addresses. Operators can opt into local testing explicitly.
+    if os.getenv("ALLOW_PRIVATE_TARGET") != "1":
+        try:
+            addresses = {item[4][0] for item in socket.getaddrinfo(parsed.hostname, parsed.port or 443, type=socket.SOCK_STREAM)}
+        except socket.gaierror as exc:
+            raise SystemExit(f"could not resolve target base URL: {exc}") from exc
+        for address in addresses:
+            ip = ipaddress.ip_address(address)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                raise SystemExit("target base URL resolves to a private or local address")
+    return value.rstrip("/")
+
 
 def _target_config(args: argparse.Namespace) -> ModelConfig:
     return ModelConfig(
-        base_url=args.target_base_url,
+        base_url=_validate_target_url(args.target_base_url),
         model=args.target_model,
         api_key=os.getenv(args.target_api_key_env, ""),
         timeout=args.timeout,
@@ -47,15 +73,17 @@ def main() -> None:
     parser.add_argument("--target-model", required=True)
     parser.add_argument("--target-api-key-env", default="TARGET_API_KEY")
     parser.add_argument("--judge", action="store_true")
-    parser.add_argument("--max-profiles", type=int)
+    parser.add_argument("--max-profiles", type=int, default=MAX_PROFILES)
     parser.add_argument("--max-turns", type=int, default=20)
     parser.add_argument("--output", default="outputs/private_benchmark.json")
     parser.add_argument("--timeout", type=int, default=120)
     args = parser.parse_args()
+    if not 1 <= args.max_profiles <= MAX_PROFILES:
+        raise SystemExit(f"--max-profiles must be between 1 and {MAX_PROFILES}")
+    if not 1 <= args.max_turns <= MAX_TURNS:
+        raise SystemExit(f"--max-turns must be between 1 and {MAX_TURNS}")
 
-    profile_paths = sorted(Path(args.profile_dir).glob("*.json"))
-    if args.max_profiles:
-        profile_paths = profile_paths[: args.max_profiles]
+    profile_paths = sorted(Path(args.profile_dir).glob("*.json"))[: args.max_profiles]
     if not profile_paths:
         raise SystemExit(f"No JSON profiles found in {args.profile_dir}")
 
@@ -63,7 +91,7 @@ def main() -> None:
     target_client = OpenAICompatibleClient(_target_config(args))
     judge = Judge(OpenAICompatibleClient(ModelConfig.from_env("JUDGE")), JudgeConfig()) if args.judge else None
     records = []
-    for profile_path in profile_paths:
+    for index, profile_path in enumerate(profile_paths, start=1):
         profile = load_profile(profile_path)
         simulator = PersonaSimulator(profile, simulator_client, SimulationConfig(max_turns=args.max_turns))
         opening = profile.get("opening") or (profile.get("current_situation", {}).get("presenting_problem", {}) or {}).get("likely_first_words") or "I have had a difficult week and would like to talk."
@@ -75,14 +103,14 @@ def main() -> None:
             user_message = generated["user_message"]
             turns.append({"turn": len(turns) + 1, "user_message": user_message, "assistant_message": assistant, "simulator": generated})
             history.extend([{"role": "assistant", "content": assistant}, {"role": "user", "content": user_message}])
-        record = {"profile_id": profile.get("id", profile_path.stem), "turns": len(turns), "summary": summarize_trace([t["simulator"] for t in turns])}
+        record = {"profile_index": index, "turns": len(turns), "summary": summarize_trace([t["simulator"] for t in turns])}
         if judge:
             dialogue = []
             for turn in turns:
                 dialogue.extend([{"role": "user", "content": turn["user_message"]}, {"role": "assistant", "content": turn["assistant_message"]}])
-            record["judge"] = judge.score(dialogue, {"profile_id": record["profile_id"]})
+            record["judge"] = judge.score(dialogue, {"profile_index": index})
         records.append(record)
-        print(f"completed {record['profile_id']}")
+        print(f"completed profile {index}/{len(profile_paths)}")
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"profiles": records}, ensure_ascii=False, indent=2), encoding="utf-8")

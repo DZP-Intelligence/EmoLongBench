@@ -43,7 +43,7 @@ emolongbench simulate \
   --profile examples/profile_demo.json \
   --counselor-file examples/counselor_messages.txt \
   --output outputs/demo_trace.jsonl \
-  --max-turns 5
+  --max-turns 120
 ```
 
 The trace contains each counselor message, generated user message, planner
