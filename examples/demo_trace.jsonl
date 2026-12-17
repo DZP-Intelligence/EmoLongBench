@@ -1,0 +1,2 @@
+{"turn":1,"counselor_message":"Work has been exhausting.","user_message":"I have been trying to keep up, but it has been hard to switch off.","decision":{"disclosure_level":"partial"},"state":{"turn":1,"values":{"trust":0.3,"openness":0.3,"resistance":0.5,"hope":0.35},"disclosed":["workload"],"topics":["workload"]},"validation":{"pass":true},"usage":{}}
+
