@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emolongbench-open"
+version = "0.1.0"
+description = "Public simulation harness and LLM judge utilities for long-horizon emotional-support evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["requests>=2.31"]
+
+[project.scripts]
+emolongbench = "emolongbench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

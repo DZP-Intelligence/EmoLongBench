@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+outputs
+private/cards
+private/role_cards
+private/data
+tests
+*.pyc
+__pycache__
+

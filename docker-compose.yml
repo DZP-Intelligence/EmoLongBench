@@ -1,0 +1,11 @@
+services:
+  emolongbench:
+    build: .
+    env_file:
+      - .env
+    volumes:
+      - ./outputs:/app/outputs
+      # Supply private cards only on the benchmark operator's machine.
+      - ./private/cards:/private/cards:ro
+    command: ["metrics", "--trace", "/app/outputs/demo_trace.jsonl"]
+
