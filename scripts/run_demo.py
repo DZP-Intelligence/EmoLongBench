@@ -11,7 +11,6 @@ from emolongbench.simulator import PersonaSimulator, SimulationConfig, load_prof
 
 
 def main() -> None:
-    profile = load_profile(ROOT / "examples" / "profile_demo.json")
     messages = (ROOT / "examples" / "counselor_messages.txt").read_text(encoding="utf-8").splitlines()
     simulator = PersonaSimulator(load_profile(ROOT / "examples" / "profile_demo.json"), OpenAICompatibleClient(ModelConfig.from_env("SIMULATOR")), SimulationConfig(max_turns=5))
     result = simulator.run(messages, ROOT / "outputs" / "demo_trace.jsonl")
