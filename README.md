@@ -85,8 +85,7 @@ TARGET_API_KEY=... python scripts/run_private_benchmark.py \
 cp .env.example .env
 docker build -t emolongbench-open .
 docker run --rm emolongbench-open metrics --trace /app/examples/demo_trace.jsonl
-`
-
+```\n
 The optional private-card mount is read-only and remains outside the image:
 
 ```bash
