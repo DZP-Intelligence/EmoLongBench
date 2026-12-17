@@ -1,8 +1,8 @@
 """Run a bounded private-card evaluation without publishing the cards.
 
 Profile files are read only by the operator. The output is intentionally
-anonymous and contains aggregate summaries rather than profile text or raw
-transcripts.
+anonymous and contains aggregate summaries rather than profile text, evidence,
+or raw transcripts.
 """
 
 from __future__ import annotations
@@ -34,8 +34,6 @@ def _validate_target_url(value: str) -> str:
         raise SystemExit("target base URL must use https://")
     if parsed.username or parsed.password or not parsed.hostname:
         raise SystemExit("target base URL must not contain credentials")
-    # Avoid sending participant-provided requests to loopback, link-local, or
-    # RFC1918 addresses. Operators can opt into local testing explicitly.
     if os.getenv("ALLOW_PRIVATE_TARGET") != "1":
         try:
             addresses = {item[4][0] for item in socket.getaddrinfo(parsed.hostname, parsed.port or 443, type=socket.SOCK_STREAM)}
@@ -66,6 +64,12 @@ def _target_reply(client: OpenAICompatibleClient, history: list[dict[str, str]])
     return raw
 
 
+def _judge_aggregate(result: dict[str, object], config: JudgeConfig) -> dict[str, object]:
+    """Drop evidence, metadata, and usage that may quote private dialogue."""
+    keep = (*config.criteria, "overall")
+    return {key: result[key] for key in keep if key in result and isinstance(result[key], (int, float))}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile-dir", default=os.getenv("PRIVATE_PROFILE_DIR", "/private/cards"))
@@ -89,7 +93,8 @@ def main() -> None:
 
     simulator_client = OpenAICompatibleClient(ModelConfig.from_env("SIMULATOR"))
     target_client = OpenAICompatibleClient(_target_config(args))
-    judge = Judge(OpenAICompatibleClient(ModelConfig.from_env("JUDGE")), JudgeConfig()) if args.judge else None
+    judge_config = JudgeConfig()
+    judge = Judge(OpenAICompatibleClient(ModelConfig.from_env("JUDGE")), judge_config) if args.judge else None
     records = []
     for index, profile_path in enumerate(profile_paths, start=1):
         profile = load_profile(profile_path)
@@ -108,7 +113,7 @@ def main() -> None:
             dialogue = []
             for turn in turns:
                 dialogue.extend([{"role": "user", "content": turn["user_message"]}, {"role": "assistant", "content": turn["assistant_message"]}])
-            record["judge"] = judge.score(dialogue, {"profile_index": index})
+            record["judge"] = _judge_aggregate(judge.score(dialogue, {"profile_index": index}), judge_config)
         records.append(record)
         print(f"completed profile {index}/{len(profile_paths)}")
     output = Path(args.output)
