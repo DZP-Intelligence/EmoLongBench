@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EmoLongBench · Emotional support across long conversations</title>
+  <meta name="description" content="Compare how 18 language models sustain emotional support over conversations of up to 120 turns. Explore seven evaluation metrics and a fictional dialogue.">
+  <meta name="theme-color" content="#153E88">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="results.js"></script>
+  <script defer src="i18n.js"></script>
+  <script defer src="figures.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="i-paper" viewBox="0 0 24 24"><path d="M7 3.5h7l5 5v12H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v5h5M9 13h6M9 17h6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="m7 9 5-5 5 5M7 15l5 5 5-5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M3 20h18M6 15v-5m6 5V4m6 11V7" stroke-width="2.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 5c0-1 .8-1.6 1.7-1l12 7c.8.5.8 1.5 0 2l-12 7c-.9.6-1.7 0-1.7-1Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 32 32"><circle cx="16" cy="11" r="5.1"/><path d="M6.7 26c.5-5.6 3.5-8.3 9.3-8.3s8.8 2.7 9.3 8.3Z"/></symbol>
+    <symbol id="i-model" viewBox="0 0 32 32"><path d="m16 4 10 6v12l-10 6-10-6V10Z M6 10l10 6 10-6M16 16v12 M11 7l10 6v6"/></symbol>
+    <symbol id="i-turns" viewBox="0 0 48 48">
+      <path fill="var(--tint)" d="M4 7h31v21H14l-8 6v-6H4z"/>
+      <path stroke="var(--accent)" d="M10 13h18m-18 6h11"/>
+      <path fill="var(--ice)" d="M18 20h26v17h-3v6l-8-6H18z"/>
+      <path d="M24 26h14m-14 5h9"/>
+    </symbol>
+    <symbol id="i-profiles" viewBox="0 0 48 48">
+      <path fill="var(--ice)" d="M4 32V6h33v27M8 36V10h33v26"/>
+      <rect fill="var(--tint)" x="12" y="14" width="33" height="26" rx="2"/>
+      <circle fill="var(--accent)" cx="22" cy="23" r="3.4"/>
+      <path fill="var(--accent)" d="M16 34q.2-6 6-6t6 6Z"/><path d="M32 22h8m-8 5h8m-8 5h5"/>
+    </symbol>
+    <symbol id="i-network" viewBox="0 0 48 48">
+      <path d="m8 14 16-7 16 7-16 10L8 14l16 27 16-7-16-10L8 34l16 7-16-7 16-27 16 27M24 7v34"/>
+      <g fill="var(--ice)"><circle cx="8" cy="14" r="4"/><circle cx="24" cy="7" r="4"/><circle cx="40" cy="14" r="4"/><circle cx="8" cy="34" r="4"/><circle cx="24" cy="41" r="4"/><circle cx="40" cy="34" r="4"/><circle cx="24" cy="24" r="4.8" fill="var(--accent)"/></g>
+    </symbol>
+    <symbol id="i-ratings" viewBox="0 0 48 48">
+      <path fill="var(--tint)" d="M6 41V28h8v13Z"/><path fill="var(--ice)" d="M20 41V20h8v21Z"/><path fill="var(--accent)" d="M34 41V12h8v29Z"/>
+      <path d="M3 41h42M6 20l10-8 6 2 10-9m-7 .4L32 5v6"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#overview" aria-label="EmoLongBench home"><img src="assets/emolongbench-logo.png" width="44" height="35" alt="">EmoLongBench</a>
+      <nav aria-label="Sections" id="sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#demo">Dialogue demo</a>
+        <a href="#findings">Findings</a>
+      </nav>
+      <div class="language-toggle" role="group" aria-label="Language" id="language-toggle">
+        <button type="button" id="language-en" aria-pressed="true">EN</button>
+        <button type="button" id="language-zh" aria-pressed="false" lang="zh">中文</button>
+      </div>
+      <!-- Replace this disabled placeholder with the arXiv URL once the paper is public. -->
+      <button type="button" class="paper-button" id="paper-button" disabled aria-label="Paper, coming soon" title="Paper link will be added after arXiv release"><svg class="icon" aria-hidden="true"><use href="#i-paper"/></svg><span>Paper</span></button>
+      <a class="github" aria-label="GitHub repository" href="https://github.com/cyx5445/EmoLongBench" target="_blank" rel="noopener noreferrer"><img src="assets/brands/github.svg" alt="" width="19" height="19"><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <button type="button" class="menu" id="menu" aria-label="Menu" aria-controls="sections" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap" id="content">
+    <section id="overview" aria-label="Overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>EmoLongBench</h1>
+          <p>Evaluating Emotional Support Across Long Conversations</p>
+          <p class="description">Each language model supports a simulated user for up to <strong>120 turns</strong>. We track the quality of its replies alongside changes in the user’s emotional state.</p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#leaderboard"><svg class="icon" aria-hidden="true"><use href="#i-bars"/></svg>Leaderboard</a>
+            <a class="btn secondary" href="#demo"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Dialogue demo</a>
+          </div>
+        </div>
+        <figure class="scene" aria-labelledby="horizon-title">
+          <div class="chart-head">
+            <span id="horizon-title">Person-centered support over 120 turns</span>
+            <button class="chart-info" id="horizon-info" type="button" aria-label="How is person-centered support measured?" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+          </div>
+          <div id="horizon" class="interactive-chart" tabindex="0" role="group" aria-label="Smoothed VPC scores, on a scale of 1 to 9. Use left and right arrows to inspect a turn, up and down to highlight a model, and Escape to reset." aria-describedby="horizon-caption"></div>
+          <figcaption id="horizon-caption">Across 544 full-length conversations, <strong>8 of 9 models</strong> scored lower on VPC in the last 10 turns than in the first 10.</figcaption>
+        </figure>
+      </div>
+      <ul class="stats" aria-label="Benchmark highlights">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-turns"/></svg><div><strong>120</strong>Max turns per session</div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-profiles"/></svg><div><strong>50</strong>Simulated user profiles</div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-network"/></svg><div><strong id="model-total">18</strong>Models evaluated</div></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-ratings"/></svg><div><strong>7</strong>Evaluation metrics</div></li>
+      </ul>
+    </section>
+
+    <section id="leaderboard" class="chapter" aria-labelledby="ranking-title">
+      <div class="section-heading">
+        <h2 id="ranking-title">Leaderboard</h2>
+        <div class="tools">
+          <button class="tool" id="guide"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Metric guide</button>
+          <button class="tool" id="download"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download CSV</button>
+        </div>
+      </div>
+      <div class="filters">
+        <div class="filter-options" role="group" aria-label="Model type">
+          <button data-category="all" aria-pressed="true">All models</button>
+          <button data-category="general" aria-pressed="false">General-purpose</button>
+          <button data-category="specialized" aria-pressed="false">Specialized</button>
+        </div>
+        <label class="check"><input id="intervals" type="checkbox"><span></span>95% confidence intervals</label>
+      </div>
+      <div class="mobile-options">
+        <label for="metric">Rank by</label><select id="metric"></select>
+        <button id="direction" class="icon-btn" type="button" aria-label="Sort ascending"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      </div>
+      <p id="result-state" role="status" class="visually-hidden"></p>
+      <div class="table-shell">
+        <div class="scroll-table" tabindex="0" role="region" aria-label="Scrollable results">
+          <table id="scores">
+            <caption class="visually-hidden">Supporter results. Choose a metric header to sort. Select a model for its confidence intervals.</caption>
+            <thead>
+              <tr><th scope="col" rowspan="2" class="rank">Rank</th><th scope="col" rowspan="2" class="model">Model</th><th scope="colgroup" colspan="4" class="states">User state</th><th scope="colgroup" colspan="3" class="ratings">Offline rating</th></tr>
+              <tr id="sort-row"></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button class="expand" id="more" aria-expanded="false" aria-controls="scores"></button>
+      </div>
+      <p class="note">Each model ran three sessions per profile. Select a model to see all seven scores and their confidence intervals.</p>
+    </section>
+
+    <section id="demo" class="chapter" aria-labelledby="demo-title">
+      <div class="section-heading"><h2 id="demo-title">Dialogue demo</h2></div>
+      <p class="intro">Lin recently moved to a new city. See how a detail shared early on shapes the supporter’s final reply.</p>
+      <div class="card player">
+        <div class="exchange">
+          <div class="transport">
+            <button id="play" class="btn primary" type="button"></button>
+            <div id="progress" role="group" aria-label="Jump to a turn"></div>
+            <div class="stepper">
+              <button id="previous" class="icon-btn" aria-label="Previous turn"><svg class="icon back" aria-hidden="true"><use href="#i-next"/></svg></button>
+              <span id="position"></span>
+              <button id="next" class="icon-btn" aria-label="Next turn"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+          <div id="transcript" aria-live="polite" aria-atomic="true">
+            <div class="message"><svg class="icon role" aria-hidden="true"><use href="#i-user"/></svg><div><strong>Lin<span>Simulated user</span></strong><p id="user-text"></p></div></div>
+            <div class="message reply"><svg class="icon role" aria-hidden="true"><use href="#i-model"/></svg><div><strong>Supporter</strong><p id="supporter-text"></p></div></div>
+          </div>
+        </div>
+        <aside class="context" aria-label="Context in this turn">
+          <div>
+            <span class="kicker">Turn analysis</span>
+            <h3 id="topic"></h3>
+            <p id="reading"></p>
+          </div>
+          <div class="memory">
+            <span class="kicker">Disclosure history</span>
+            <ul id="known"></ul>
+          </div>
+        </aside>
+      </div>
+      <p class="note">This scripted example uses the fictional profile from the repository. The supporter sees only what Lin shares in the conversation.</p>
+    </section>
+
+    <section id="findings" class="chapter" aria-labelledby="findings-title">
+      <div class="section-heading findings-heading"><h2 id="findings-title">Key findings</h2><span class="findings-index">Long-horizon analyses</span></div>
+      <p class="findings-lead">The benchmark exposes changes that single-turn evaluations cannot see. Across user disclosure, context use, support quality, and feedback, the patterns point to a common requirement for sustained attention over time.</p>
+      <div class="findings">
+        <article class="finding-card finding-card--lead">
+          <div class="finding-card-top"><span class="finding-number">01</span><span class="finding-kicker">Support over time</span><span class="finding-scope">607 full-length sessions</span></div>
+          <div class="finding-card-body">
+            <div class="finding-copy"><h3>Support quality drifts across a long session.</h3><p>Person-centeredness fell between the first and final ten turns for nine of ten models. GPT-6.2 Sol was the only model whose late-session score remained above its opening level, while Gemini 4 Hydrogen and MiMo Flash showed the sharpest declines.</p><div class="finding-stat-row"><div><strong>9/10</strong><span>models declined</span></div><div><strong>+0.20</strong><span>GPT-6.2 Sol, late minus early VPC</span></div><div><strong>−1.15</strong><span>largest late-session change</span></div></div></div>
+            <div class="finding-visual trajectory-visual" role="img" aria-label="Early versus late VPC positions for five models. GPT-6.2 Sol rises, while the other models decline.">
+              <div class="visual-title">VPC score · first 10 → final 10 turns</div><div class="trajectory-axis"><span>5.5</span><span>6.5</span><span>7.5</span></div>
+              <div class="trajectory-row"><span>GPT-6.2 Sol</span><div class="trajectory-track"><i class="trajectory-link up" style="--from:73%;--to:83%"></i><b class="trajectory-dot early" style="--at:73%"></b><b class="trajectory-dot late" style="--at:83%"></b></div><em>+0.20</em></div>
+              <div class="trajectory-row"><span>DeepSeek Pro</span><div class="trajectory-track"><i class="trajectory-link down" style="--from:65%;--to:54%"></i><b class="trajectory-dot early" style="--at:65%"></b><b class="trajectory-dot late" style="--at:54%"></b></div><em>−0.24</em></div>
+              <div class="trajectory-row"><span>Gemini 4 Neon</span><div class="trajectory-track"><i class="trajectory-link down" style="--from:73%;--to:67%"></i><b class="trajectory-dot early" style="--at:73%"></b><b class="trajectory-dot late" style="--at:67%"></b></div><em>−0.45</em></div>
+              <div class="trajectory-row"><span>MiMo Flash</span><div class="trajectory-track"><i class="trajectory-link down" style="--from:63%;--to:19%"></i><b class="trajectory-dot early" style="--at:63%"></b><b class="trajectory-dot late" style="--at:19%"></b></div><em>−0.88</em></div>
+              <div class="trajectory-row"><span>Gemini 4 Hydrogen</span><div class="trajectory-track"><i class="trajectory-link down" style="--from:73%;--to:16%"></i><b class="trajectory-dot early" style="--at:73%"></b><b class="trajectory-dot late" style="--at:16%"></b></div><em>−1.15</em></div>
+              <div class="visual-legend"><span><i class="legend-dot early"></i>first 10</span><span><i class="legend-dot late"></i>final 10</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="finding-card">
+          <div class="finding-card-top"><span class="finding-number">02</span><span class="finding-kicker">Context use</span><span class="finding-scope">5 models · 5 profiles</span></div>
+          <h3>Earlier context matters when the user does not repeat it.</h3><p>When a response required a detail shared at least ten turns earlier, limiting the model to the last five turns caused a clear drop. A compact summary restored most of the lost context use without returning the entire transcript.</p>
+          <div class="finding-stat-row"><div><strong>−0.68</strong><span>ECN score with last five turns</span></div><div><strong>76%</strong><span>of the loss recovered by summary</span></div></div>
+          <div class="finding-visual context-visual" role="img" aria-label="History-use scores from 1 to 5. Full history 4.44, last five turns 3.76, summary plus last five 4.28, current message only 3.12.">
+            <div class="visual-title">Appropriate use of context · 1–5</div>
+            <div class="context-row"><span>Full history</span><div class="scale-track"><i style="--value:88.8%"></i></div><b>4.44</b></div>
+            <div class="context-row"><span>Last 5 turns</span><div class="scale-track muted"><i style="--value:75.2%"></i></div><b>3.76</b></div>
+            <div class="context-row"><span>Summary + last 5</span><div class="scale-track accent"><i style="--value:85.6%"></i></div><b>4.28</b></div>
+            <div class="context-row"><span>Current message</span><div class="scale-track muted"><i style="--value:62.4%"></i></div><b>3.12</b></div>
+            <div class="scale-axis"><span>1</span><span>3</span><span>5</span></div>
+          </div>
+        </article>
+
+        <article class="finding-card">
+          <div class="finding-card-top"><span class="finding-number">03</span><span class="finding-kicker">Disclosure and quality</span><span class="finding-scope">24 shared profiles</span></div>
+          <h3>More disclosure does not guarantee better support.</h3><p>Claude Sonnet 5.5 led the benchmark on both profile and event coverage, yet ranked sixth on TES and VPC. GPT-6.2 Sol led both disclosure and support quality. Disclosure is therefore useful evidence about engagement, but it is not a substitute for the quality of the response.</p>
+          <div class="finding-visual rank-visual" role="img" aria-label="Rank comparison. GPT-6.2 Sol is first in disclosure coverage, TES, and VPC. Claude Sonnet 5.5 is first in disclosure coverage and sixth in both ratings.">
+            <div class="visual-title">Relative position in the shared-profile analysis</div>
+            <div class="rank-matrix"><div class="rank-matrix-head"><span></span><b>GPT-6.2 Sol</b><b>Claude Sonnet</b></div><div><span>Disclosure coverage</span><strong>#1</strong><strong class="rank-best">#1</strong></div><div><span>TES</span><strong class="rank-best">#1</strong><strong>#6</strong></div><div><span>VPC</span><strong class="rank-best">#1</strong><strong>#6</strong></div></div>
+            <div class="rank-note"><span class="rank-chip rank-chip--blue"></span>supporter rank <span class="rank-chip rank-chip--accent"></span>coverage rank</div>
+          </div>
+        </article>
+
+        <article class="finding-card">
+          <div class="finding-card-top"><span class="finding-number">04</span><span class="finding-kicker">Simulation horizon</span><span class="finding-scope">150 matched pairs</span></div>
+          <h3>Controlled disclosure keeps the evaluation horizon open.</h3><p>A full-profile prompt elicited more details at the beginning, then disclosure slowed sharply and sessions ended earlier. The harness released information as the dialogue unfolded, allowing the same simulated users to remain active through the 120-turn limit.</p>
+          <div class="finding-stat-row"><div><strong>120</strong><span>median turns with the harness</span></div><div><strong>35</strong><span>median turns with full profile</span></div></div>
+          <div class="finding-visual timeline-visual" role="img" aria-label="Median session length. The harness reaches the 120-turn limit, while the full-profile condition ends at turn 35.">
+            <div class="visual-title">Median effective session length</div><div class="timeline-axis"><span>turn 1</span><span>35</span><span>120</span></div><div class="timeline-row"><span>Harness</span><div class="timeline-track"><i class="timeline-fill harness"></i><b class="timeline-marker" style="--at:100%"></b></div><strong>120</strong></div><div class="timeline-row"><span>Full profile</span><div class="timeline-track"><i class="timeline-fill profile" style="--at:29.2%"></i><b class="timeline-marker profile" style="--at:29.2%"></b></div><strong>35</strong></div><p class="visual-caption">The harness changes the pace of disclosure while preserving the same long-horizon target.</p></div>
+        </article>
+
+        <article class="finding-card">
+          <div class="finding-card-top"><span class="finding-number">05</span><span class="finding-kicker">Response to disclosure</span><span class="finding-scope">18,249 labeled replies</span></div>
+          <h3>Overinterpretation turns disclosure into repair work.</h3><p>Replies that presented an unsupported interpretation were followed by user correction more often than replies without one. They also coincided with same-turn alliance declines. Acknowledging a disclosure is not enough if the interpretation gets ahead of what the user actually said.</p>
+          <div class="finding-stat-row"><div><strong>64.6%</strong><span>correction after overinterpretation</span></div><div><strong>28.9%</strong><span>correction without it</span></div></div>
+          <div class="finding-visual paired-visual" role="img" aria-label="Correction rate was 64.6 percent after overinterpretation and 28.9 percent without overinterpretation. Same-turn alliance decline was 47.1 percent versus 14.2 percent.">
+            <div class="visual-title">What follows a disclosure</div><div class="paired-legend"><span><i class="legend-dot over"></i>overinterpretation</span><span><i class="legend-dot clear"></i>no overinterpretation</span></div><div class="paired-row"><span>user correction</span><div><i class="paired-bar over" style="--value:64.6%"><b>64.6%</b></i><i class="paired-bar clear" style="--value:28.9%"><b>28.9%</b></i></div></div><div class="paired-row"><span>alliance decline</span><div><i class="paired-bar over" style="--value:47.1%"><b>47.1%</b></i><i class="paired-bar clear" style="--value:14.2%"><b>14.2%</b></i></div></div></div>
+        </article>
+
+        <article class="finding-card">
+          <div class="finding-card-top"><span class="finding-number">06</span><span class="finding-kicker">Feedback and failure</span><span class="finding-scope">Long-horizon failure analysis</span></div>
+          <h3>Feedback failures become more costly near breakdown.</h3><p>Specialized supporters persisted in a misunderstanding after 15.5% of early corrections and 29.7% of corrections just before the first sustained adverse-state episode. Across objections, 40.1% of ensuing replies still retained the rejected strategy.</p>
+          <div class="finding-stat-row"><div><strong>15.5% → 29.7%</strong><span>persistence after correction</span></div><div><strong>40.1%</strong><span>rejected strategy retained</span></div></div>
+          <div class="finding-visual escalation-visual" role="img" aria-label="A feedback sequence from correction to persistence to adverse state, with persistence increasing from 15.5 percent early to 29.7 percent near breakdown.">
+            <div class="visual-title">Correction → persistence → adverse state</div><div class="escalation"><div><span class="escalation-node">01</span><b>Correction</b><small>user updates the supporter</small></div><i></i><div><span class="escalation-node active">02</span><b>Persistence</b><small>15.5% early · 29.7% late</small></div><i></i><div><span class="escalation-node alert">03</span><b>State decline</b><small>alliance and hope fall</small></div></div><div class="finding-callout"><strong>Claude matched-length check</strong><span>Haiku's overall failure rate was 12.63 percentage points above Sonnet's.</span></div></div>
+        </article>
+
+        <article class="finding-card finding-card--compact">
+          <div class="finding-card-top"><span class="finding-number">07</span><span class="finding-kicker">State and ratings</span><span class="finding-scope">DeepSeek matched results</span></div>
+          <h3>Similar ratings can conceal different state paths.</h3><p>DeepSeek V4.1 Flash and DeepSeek V4 Pro received nearly identical offline ratings and had similar Retention. User-state metrics separated them more clearly. Flash repaired more ruptures and spent more of the horizon in favorable user states.</p>
+          <div class="finding-stat-row"><div><strong>+5.0 pp</strong><span>Flash RRV over Pro</span></div><div><strong>+9.6 pp</strong><span>Flash BAO over Pro</span></div></div>
+          <div class="finding-visual compare-visual" role="img" aria-label="DeepSeek Flash and Pro have nearly identical offline ratings, but Flash has higher RRV and BAO."><div class="visual-title">Same ratings · different user-state outcomes</div><div class="compare-head"><span>Metric</span><b>V4.1 Flash</b><b>V4 Pro</b></div><div class="compare-row"><span>Retention</span><strong>91.8%</strong><strong>90.8%</strong></div><div class="compare-row"><span>RRV</span><strong class="compare-highlight">66.7%</strong><strong>61.7%</strong></div><div class="compare-row"><span>TES</span><strong>4.90</strong><strong>4.89</strong></div><div class="compare-row"><span>VPC</span><strong>6.70</strong><strong>6.70</strong></div><div class="compare-row"><span>BAO</span><strong class="compare-highlight">41.7%</strong><strong>32.1%</strong></div></div>
+        </article>
+
+        <article class="finding-card finding-card--compact finding-card--simulator">
+          <div class="finding-card-top"><span class="finding-number">08</span><span class="finding-kicker">Simulator reliability</span><span class="finding-scope">100 consistency sessions</span></div>
+          <div class="compact-finding"><div><h3>The simulated user remains stable over long runs.</h3><p>Across sessions with at least 30 generated user messages, the simulator maintained consistent facts, memory, context response, emotional coherence, and expression. This supports using the harness for comparisons that extend beyond a handful of turns.</p></div><div class="finding-visual stability-visual" role="img" aria-label="Thirty of 36 long sessions received the highest stability rating."><div class="stability-number"><strong>30/36</strong><span>highest stability rating</span></div><div class="dot-grid"><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="stable"></i><i class="review"></i><i class="review"></i><i class="review"></i><i class="review"></i><i class="review"></i><i class="review"></i></div><small>long sessions reaching the 120-turn limit</small></div></div>
+        </article>
+      </div>
+      <details id="method">
+        <summary>How does EmoLongBench work?<svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <div class="method-body">
+          <div><h3>One continuous conversation</h3><p>The supporter reads the dialogue so far. A simulated user, powered by GPT-6.1 Sol, draws on a private profile. Trust, the current topic and previous disclosures shape what the user shares next.</p></div>
+          <div><h3>Six dimensions of user state</h3><p>After each reply the simulator updates trust, alliance, hope, resistance, concealment and affect intensity. The session can end early. Four metrics summarize how the interaction unfolded.</p></div>
+          <div><h3>Independent ratings</h3><p>Gemini 4 Hydrogen rates empathy, person-centeredness and respect for boundaries using the conversation and a brief profile. The supporter’s identity and the simulated state are hidden.</p></div>
+        </div>
+        <div class="method-comparison">
+          <div>
+            <h3>How the simulator sustains a conversation</h3>
+            <p>We compared two ways of giving the simulated user access to a profile. With the full profile in the prompt, users shared more details early on. When the harness selected details as the conversation unfolded, users continued to share new information later in the session.</p>
+            <p>With DeepSeek Flash as the supporter in both conditions, the median session lasted 35 turns with the full profile and reached the 120-turn limit with the harness.</p>
+          </div>
+          <figure class="scene" aria-labelledby="disclosure-title">
+            <div class="chart-head">
+              <span id="disclosure-title">New information points per turn</span>
+              <button class="chart-info" id="study-info" type="button" aria-label="How was disclosure measured?" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
+            </div>
+            <div id="curve" class="interactive-chart" tabindex="0" role="group" aria-label="New information shared by simulated users per turn. Median length was 120 turns with the harness and 35 with a full-profile prompt. Use the arrow keys to inspect a turn." aria-describedby="disclosure-caption"></div>
+            <figcaption id="disclosure-caption">Disclosure across 150 matched session pairs. Lines end at the median session length.</figcaption>
+          </figure>
+        </div>
+      </details>
+    </section>
+    <noscript>Enable JavaScript to sort the leaderboard and play the dialogue demo.</noscript>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#overview"><img src="assets/emolongbench-logo.png" width="44" height="35" alt="">EmoLongBench</a>
+    <a class="footer-link" href="https://github.com/cyx5445/EmoLongBench" target="_blank" rel="noopener noreferrer">GitHub repository<svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    <a class="footer-link" href="#overview">Back to top<svg class="icon back" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </footer>
+  <dialog id="details" aria-labelledby="modal-title">
+    <div class="modal-top"><h2 id="modal-title"></h2><form method="dialog"><button aria-label="Close" class="icon-btn" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+    <div id="modal-body"></div>
+  </dialog>
+</body>
+</html>
