@@ -3,6 +3,10 @@
 <p align="center"><strong>Evaluating Emotional Support Across Long Conversations</strong></p>
 
 <p align="center">
+  <img src="docs/emolongbench-overview.png" width="100%" alt="EmoLongBench framework showing persona construction, dynamic user simulation, and evaluation of user outcomes and assistant responses.">
+</p>
+
+<p align="center">
   <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="Project Website"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="#paper"><img src="docs/arxiv.svg" width="202" alt="arXiv · Coming soon"></a>
 </p>
 
