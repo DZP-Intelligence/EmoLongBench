@@ -1,6 +1,8 @@
 # EmoLongBench Open Harness
 
-[![Project Website](docs/website.svg)](https://dzp-intelligence.github.io/EmoLongBench/) [![arXiv · Coming soon](docs/arxiv.svg)](#paper)
+<p align="center">
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="Project Website"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="#paper"><img src="docs/arxiv.svg" width="202" alt="arXiv &middot; Coming soon"></a>
+</p>
 
 This repository is the public, reusable part of the EmoLongBench evaluation
 environment. It contains a two-stage simulated-user harness, an
