@@ -1,5 +1,7 @@
 # EmoLongBench Open Harness
 
+[Project website and leaderboard](https://dzp-intelligence.github.io/EmoLongBench/)
+
 This repository is the public, reusable part of the EmoLongBench evaluation
 environment. It contains a two-stage simulated-user harness, an
 OpenAI-compatible model client, a dialogue judge, trace metrics, Docker

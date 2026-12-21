@@ -1,6 +1,6 @@
 # EmoLongBench project site
 
-Open `index.html` in a browser. The static page also works under a project subpath. It has no build step, remote font service, analytics, or API calls. GitHub links require access while the repository is private.
+Open `index.html` in a browser. The static page also works under a project subpath. It has no build step, remote font service, analytics, or API calls. Changes to `site/` on `main` automatically deploy to [GitHub Pages](https://dzp-intelligence.github.io/EmoLongBench/).
 
 The language control in the top navigation switches the site between English and Simplified Chinese. The choice is saved in the browser for the next visit.
 
