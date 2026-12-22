@@ -1,0 +1,12 @@
+services:
+  benchmark:
+    image: emolongbench-standalone:v1
+    pull_policy: never
+    env_file: .env
+    user: "${LOCAL_USER:-10001:10001}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    shm_size: 128mb
+    volumes:
+      - ./outputs:/outputs

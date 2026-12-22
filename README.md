@@ -39,7 +39,11 @@ The study compares **18 models** across **50 simulated user profiles**. Seven me
 | **User state** | Engagement, recovery after a rupture, changes in user state, and time spent in a favorable state | Retention, RRV, Slope/T, BAO |
 | **Assistant responses** | How the assistant acknowledges feelings, engages with the user's perspective, and respects boundaries | Empathy (TES), person-centered support (VPC), support boundary |
 
-## Live Docker benchmark
+## Standalone Docker benchmark
+
+Start with [the single-container kit](standalone/kit/README.md). It runs V12 dialogue simulation, per-turn user state updates and a segment judge with your model APIs. No hosted benchmark endpoint is required. The authorized image archive is distributed separately. The source checkout does not include the 50 sealed profiles or key material. Ordinary use keeps raw cards out of the output directory. Administrators control their own runtime, and API providers can see the context they process.
+
+## Hosted client (optional)
 
 With access to a trusted evaluator, copy `.env.example` to `.env`, set the evaluator URL and token plus the target base URL, model and API key. Run `docker compose run --rm --build emolongbench`. The client plays fresh conversations and writes seven metrics to `outputs/<run>/scores.json`. Start with one profile and three turns to check connectivity. There is no public evaluation endpoint in this release.
 

@@ -51,7 +51,11 @@ class Backend(BaseHTTPRequestHandler):
             )
         elif "回想" in sys[:35]:
             calls["recall"] += 1
-            result = dict(focus_uid=None, move="none", why="none")
+            # Exercise V12 event selection and the encrypted point store.
+            focus = user.split("【候选事件】", 1)[1].splitlines()[1].split()[0]
+            result = dict(
+                focus_uid=focus if focus != "（无）" else None, move="none", why="none"
+            )
         elif "状态评估器" in sys[:50]:
             calls["update"] += 1
             result = dict(

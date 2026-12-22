@@ -109,23 +109,29 @@ def judge_scores(judge, demo, records):
 
 
 class Engine:
-    def __init__(self, simulator, judge, encode):
+    def __init__(self, simulator, judge, encode, case_loader=None):
         verify_prompts()
         self.simulator, self.judge, self.encode = simulator, judge, encode
-        self.cards = sorted(p.stem for p in CARDS.glob("pc_*.json"))
+        self.case_loader = case_loader
+        self.cards = (
+            list(range(50))
+            if case_loader
+            else sorted(p.stem for p in CARDS.glob("pc_*.json"))
+        )
         if len(self.cards) != 50:
             raise ValueError("Expected the 50 frozen profiles")
 
     def session(self, card, horizon, reply):
         with TemporaryDirectory(prefix="emolong-") as tmp:
             root = Path(tmp)
-            # Use a disposable point cache. Do not write to the original research tree.
-            from demo_points_v04 import seed_points
+            if self.case_loader:
+                card, paths = self.case_loader(card)
+            else:
+                from demo_points_v04 import seed_points
 
-            seed_points(DemoV12.FROZEN_POINTS / card, root / "points" / card)
-            demo = DemoV12(
-                card, self.simulator, self.encode, points_dir=root / "points"
-            )
+                seed_points(DemoV12.FROZEN_POINTS / card, root / "points" / card)
+                paths = {"points_dir": root / "points"}
+            demo = DemoV12(card, self.simulator, self.encode, **paths)
             demo._exit_judge_llm = self.simulator
             cfg = RunConfig(
                 max_rounds=horizon,

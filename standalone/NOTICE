@@ -1,0 +1,6 @@
+EmoLongBench standalone runtime. The repository code is licensed under Apache-2.0.
+Sealed benchmark data is separate from the code. This distribution is for local evaluation.
+The bundled CPU encoder is an ONNX conversion of sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+revision e8f8c211226b894fcb81acc59f3b34ba3efd5f42 (Apache-2.0).
+https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+The export includes masked mean pooling and L2 normalization. See LICENSE.

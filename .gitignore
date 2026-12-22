@@ -19,3 +19,5 @@ private/data/
 *.pem
 *.key
 operator.env
+
+standalone/kit/outputs/
