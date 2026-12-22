@@ -12,6 +12,8 @@
 
 <p><a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong></p>
 
+<p><strong><a href="https://github.com/DZP-Intelligence/EmoLongBench/releases/download/v1.0.0/EmoLongBench-Standalone-v1.zip">下载 Docker 运行包 v1.0.0（550 MiB）</a></strong> &nbsp;·&nbsp; <a href="standalone/kit/README.md">使用指南</a></p>
+
 <p>
   <img src="docs/emolongbench-overview.png" width="100%" alt="EmoLongBench 框架图，展示用户画像构建、动态用户模拟以及用户状态和助手回复的评估流程。">
 </p>
@@ -41,7 +43,13 @@
 
 ## 单容器本地评测
 
-推荐使用[独立版启动包](standalone/kit/README.md)，配置自己的三个模型接口即可动态模拟并评估。无需官方常驻服务，完整运行使用 50 张角色卡。含加密数据的镜像单独分发，源码仓库不包含卡包或密钥。此封装仅防止直接复制，模型服务可看到所处理的上下文。
+下载 [EmoLongBench-Standalone-v1.zip](https://github.com/DZP-Intelligence/EmoLongBench/releases/download/v1.0.0/EmoLongBench-Standalone-v1.zip) 并完整解压。[发行版](https://github.com/DZP-Intelligence/EmoLongBench/releases/tag/v1.0.0)运行包包含 Linux amd64 镜像和 50 张加密角色卡，无需 GPU 或自行部署评测服务。GitHub 自动生成的源码压缩包不含镜像。
+
+1. 启动 Docker。Windows 使用 Docker Desktop 的 Linux 容器模式，双击 `smoke.cmd`。Linux 运行 `bash run.sh --smoke`。此步骤用固定回复离线验证流程。
+2. 在解压目录运行 `run.cmd` 或 `bash run.sh` 生成 `.env`。如共用一个兼容 OpenAI 的接口，填写 `API_BASE_URL`、`API_KEY`、`TARGET_MODEL`、`SIMULATOR_MODEL`、`JUDGE_MODEL`。再次启动后默认用 1 张卡试跑最多 3 轮，真实调用会产生 API 费用。
+3. 将 `PROFILES=50`、`MAX_TURNS=120` 写入配置后重新运行，即可完成一次全量评测。容器自动模拟对话、逐轮更新用户状态、分段评分，七项指标保存在 `outputs/<run>/scores.json`。
+
+结果目录不含原始角色卡。镜像可在本地解密，宿主机管理员仍有能力提取数据。模拟器会收到私有上下文，裁判会收到简短画像和对话，请仅使用可信服务。分开配置接口和断点续跑的方法见[使用指南](standalone/kit/README.md)。
 
 ## 可选的托管评测客户端
 

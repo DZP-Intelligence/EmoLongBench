@@ -12,6 +12,8 @@
 
 <p><strong>English</strong> &nbsp;·&nbsp; <a href="README_zh.md">简体中文</a></p>
 
+<p><strong><a href="https://github.com/DZP-Intelligence/EmoLongBench/releases/download/v1.0.0/EmoLongBench-Standalone-v1.zip">Download Docker kit v1.0.0 (550 MiB)</a></strong> &nbsp;·&nbsp; <a href="standalone/kit/README.md#english-quick-start">Quick start</a></p>
+
 <p>
   <img src="docs/emolongbench-overview.png" width="100%" alt="EmoLongBench framework showing persona construction, dynamic user simulation, and evaluation of user outcomes and assistant responses.">
 </p>
@@ -41,7 +43,13 @@ The study compares **18 models** across **50 simulated user profiles**. Seven me
 
 ## Standalone Docker benchmark
 
-Start with [the single-container kit](standalone/kit/README.md). It runs V12 dialogue simulation, per-turn user state updates and a segment judge with your model APIs. No hosted benchmark endpoint is required. The authorized image archive is distributed separately. The source checkout does not include the 50 sealed profiles or key material. Ordinary use keeps raw cards out of the output directory. Administrators control their own runtime, and API providers can see the context they process.
+Download [EmoLongBench-Standalone-v1.zip](https://github.com/DZP-Intelligence/EmoLongBench/releases/download/v1.0.0/EmoLongBench-Standalone-v1.zip) and extract the entire folder. The [release](https://github.com/DZP-Intelligence/EmoLongBench/releases/tag/v1.0.0) includes the Linux amd64 Docker image and 50 encrypted profiles. The source archives omit the image. No GPU or benchmark server is required.
+
+1. Start Docker. On Windows with Docker Desktop in Linux container mode, open `smoke.cmd`. On Linux, run `bash run.sh --smoke`. This offline check uses fixed replies.
+2. Run `run.cmd` or `bash run.sh` to create `.env` in the extracted folder. Set `API_BASE_URL`, `API_KEY`, `TARGET_MODEL`, `SIMULATOR_MODEL` and `JUDGE_MODEL` for a shared OpenAI-compatible provider. Run again to test one profile for up to three turns. Live calls incur API charges.
+3. Set `PROFILES=50` and `MAX_TURNS=120` for one full pass. The container simulates conversations, updates user state each turn and judges dialogue segments. Find all seven metrics in `outputs/<run>/scores.json`.
+
+Raw cards stay out of the results. The local runtime can decrypt profiles, so a host administrator can inspect them. Use trusted providers. The simulator receives private context and the judge receives a brief profile and dialogue. See the [user guide](standalone/kit/README.md#english-quick-start) for separate endpoints and resuming a run.
 
 ## Hosted client (optional)
 

@@ -1,5 +1,7 @@
 # Standalone build
 
+For evaluation, [download the complete Docker kit](https://github.com/DZP-Intelligence/EmoLongBench/releases/download/v1.0.0/EmoLongBench-Standalone-v1.zip) and follow the [user guide](kit/README.md). The steps below are for maintainers rebuilding the image.
+
 Use the signed-off Linux amd64 image archive with the launchers in kit/. The user guide in kit/README.md covers setup, provider privacy, costs and resumption. The image includes a CPU encoder, runtime templates and a per-profile AES-GCM package. The local image necessarily contains code and key material to read the data. This discourages casual copying rather than providing confidentiality against a host administrator. Do not publish data or the image without separate authorization. The source tree contains no official cards, sealed assets or build key.
 
 ## Maintainers
