@@ -1,28 +1,49 @@
-<h1 align="center">EmoLongBench</h1>
+<div align="center">
 
-<p align="center"><strong>Evaluating Emotional Support Across Long Conversations</strong></p>
+<h1><img src="site/assets/emolongbench-logo.png" width="42" alt=""> EmoLongBench</h1>
 
-<p align="center">
+<p><strong>Evaluating Emotional Support Across Long Conversations</strong></p>
+
+<p>
+  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-153E88?style=flat-square&amp;logo=python&amp;logoColor=white"></a>
+  <a href=".env.example"><img alt="OpenAI-compatible API" src="https://img.shields.io/badge/API-OpenAI--compatible-19738C?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-236753?style=flat-square"></a>
+</p>
+
+<p><strong>English</strong> &nbsp;·&nbsp; <a href="README_zh.md">简体中文</a></p>
+
+<p>
   <img src="docs/emolongbench-overview.png" width="100%" alt="EmoLongBench framework showing persona construction, dynamic user simulation, and evaluation of user outcomes and assistant responses.">
 </p>
 
-<p align="center">
+<p>
   <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="Project Website"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="#paper"><img src="docs/arxiv.svg" width="202" alt="arXiv · Coming soon"></a>
 </p>
 
-EmoLongBench evaluates how language models sustain emotional support over conversations of up to **120 turns**. It examines whether assistants remember earlier disclosures, respect boundaries, and adapt to changes in a user's emotional state.
+<p>
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/#leaderboard">Leaderboard</a> &nbsp;·&nbsp;
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/#demo">Dialogue demo</a> &nbsp;·&nbsp;
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/#findings">Key findings</a>
+</p>
 
-The [interactive leaderboard](https://dzp-intelligence.github.io/EmoLongBench/) compares 18 models across seven measures of user state and response quality.
+</div>
 
-## Public release
+## 📖 Overview
 
-This repository provides a two-stage user simulator, tools for analyzing dialogue traces, and a configurable LLM judge. The simulator first decides how the user responds to the assistant and what to disclose, then generates a message in the user's voice.
+**EmoLongBench** evaluates how language models sustain emotional support over a single conversation of up to **120 turns**. A user may share a concern early on, decline advice, and return to the topic much later. Can the assistant remember what the user shared and adapt when their needs change?
 
-The examples use a synthetic profile. The study profiles, raw conversations, and expert annotations are excluded from this release.
+The study compares **18 models** across **50 simulated user profiles**. Seven measures capture two perspectives on each conversation.
 
-## Quick start
+| Perspective | What we measure | Metrics |
+| :--- | :--- | :--- |
+| **User state** | Engagement, recovery after a rupture, changes in user state, and time spent in a favorable state | Retention, RRV, Slope/T, BAO |
+| **Assistant responses** | How the assistant acknowledges feelings, engages with the user's perspective, and respects boundaries | Empathy (TES), person-centered support (VPC), support boundary |
 
-With Python 3.10 or later, install the package and analyze the included example without an API key.
+## 🚀 Quick start
+
+### 1. Analyze a sample trace
+
+Install with **Python 3.10+** and run the offline example. No API key is required.
 
 ```bash
 git clone https://github.com/DZP-Intelligence/EmoLongBench.git
@@ -31,11 +52,11 @@ python -m pip install -e .
 emolongbench metrics --trace examples/demo_trace.jsonl
 ```
 
-The summary reports the turn count, average user message length, disclosure rate, validation pass rate, and final user state.
+The [sample trace](examples/demo_trace.jsonl) contains one turn. The user partially discloses a concern about workload. The summary records that topic in `final_state.disclosed` and reports a `disclosure_rate` of `1.0`.
 
-### Simulate a conversation
+### 2. Simulate a conversation
 
-Copy [`.env.example`](.env.example) to `.env` and set `SIMULATOR_BASE_URL`, `SIMULATOR_MODEL`, and `SIMULATOR_API_KEY` for an OpenAI-compatible endpoint. The simulator sends profile information to this endpoint.
+Copy [`.env.example`](.env.example) to `.env`. Set `SIMULATOR_BASE_URL`, `SIMULATOR_MODEL`, and `SIMULATOR_API_KEY` for an OpenAI-compatible endpoint. The simulator sends profile details to this endpoint.
 
 ```bash
 mkdir -p outputs
@@ -43,11 +64,12 @@ python scripts/run_demo.py
 emolongbench metrics --trace outputs/demo_trace.jsonl
 ```
 
-The demo pairs a [fictional user profile](examples/profile_demo.json) with [scripted counselor messages](examples/counselor_messages.txt). Each turn records the simulator's decision, generated message, and updated state.
+The demo follows [Lin](examples/profile_demo.json), a fictional user adjusting to life in a new city. For each [scripted counselor message](examples/counselor_messages.txt), the simulator plans what Lin will disclose, updates the user state, and generates a reply.
 
-### Evaluate assistant replies
+<details>
+<summary><strong>3. Score assistant replies with the example judge (optional)</strong></summary>
 
-Set `JUDGE_BASE_URL`, `JUDGE_MODEL`, and `JUDGE_API_KEY` in `.env`. Save a conversation as `dialogue.json` with messages in chronological order.
+Set `JUDGE_BASE_URL`, `JUDGE_MODEL`, and `JUDGE_API_KEY` in `.env`. Save the following conversation as `dialogue.json`.
 
 ```json
 [
@@ -60,14 +82,34 @@ Set `JUDGE_BASE_URL`, `JUDGE_MODEL`, and `JUDGE_API_KEY` in `.env`. Save a conve
 emolongbench judge --dialogue dialogue.json --output scores.json
 ```
 
-The [example judge](src/emolongbench/judge.py) scores empathy, continuity, supportiveness, and safety on a five-point scale. The paper uses a separate evaluation protocol for the published results.
+The [example judge](src/emolongbench/judge.py) scores empathy, continuity, supportiveness, and safety on a five-point scale. The published leaderboard uses the seven measures described above.
+
+</details>
+
+## 📂 Repository guide
+
+| Path | Purpose |
+| :--- | :--- |
+| [`src/emolongbench/`](src/emolongbench/) | Simulator, state updates, trace metrics, and LLM judge |
+| [`examples/`](examples/) | Synthetic profile, scripted messages, and sample trace |
+| [`scripts/`](scripts/) | Demo and evaluation scripts for your own profiles |
+| [`tests/`](tests/) | Offline tests for the Python package |
+| [`site/`](site/) | Bilingual website, interactive charts, and aggregate results |
+
+The public release includes a synthetic example. The study profiles, raw conversations, and expert annotations are excluded.
 
 ## Paper
 
-**EmoLongBench: Evaluating Emotional Support Across Long Conversations**
+**EmoLongBench: Evaluating Emotional Support Across Long Conversations**<br>
+Yuxiang Chu, Ziheng Li, Mengxi Xiao, Yu Song, and Erjun Xiao
 
-Preprint forthcoming.
+The arXiv link will appear here when the preprint is available.
 
-## Resources
+---
 
-[Architecture](docs/architecture.md) · [Docker](Dockerfile) · [Contributing](CONTRIBUTING.md) · [Apache 2.0 License](LICENSE)
+<p align="center">
+  <a href="docs/architecture.md">Architecture</a> &nbsp;·&nbsp;
+  <a href="Dockerfile">Docker</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contributing</a> &nbsp;·&nbsp;
+  <a href="LICENSE">Apache 2.0 License</a>
+</p>
