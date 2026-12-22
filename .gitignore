@@ -14,3 +14,8 @@ private/data/
 *.jsonl
 *.log
 
+.env.*
+!.env.example
+*.pem
+*.key
+operator.env

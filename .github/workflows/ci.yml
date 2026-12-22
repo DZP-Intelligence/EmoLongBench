@@ -17,3 +17,18 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -v
+
+  participant-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t emolongbench-client:test .
+      - run: docker run --rm --network none emolongbench-client:test benchmark --help
+      - run: |
+          docker run --rm --network none --entrypoint sh emolongbench-client:test -ec '
+            test ! -e /private/role_card
+            test ! -e /app/.env
+            test ! -e /app/operator
+            test -z "$(find /app -name "pc_*.json")"
+            test -s /app/src/emolongbench/prompts/simulator.txt
+          '

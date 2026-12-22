@@ -9,7 +9,7 @@ description = "Public simulation harness and LLM judge utilities for long-horizo
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = ["requests>=2.31"]
+dependencies = ["requests>=2.31", "websockets>=15,<16"]
 
 [project.scripts]
 emolongbench = "emolongbench.cli:main"
@@ -17,3 +17,6 @@ emolongbench = "emolongbench.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+
+[tool.setuptools.package-data]
+emolongbench = ["prompts/*.txt"]

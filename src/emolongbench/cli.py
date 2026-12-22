@@ -18,10 +18,29 @@ def _lines(path: str) -> list[str]:
         return [line.strip() for line in handle if line.strip()]
 
 
+def as_dialogue(data):
+    if isinstance(data, dict):
+        data = [data]
+    if not isinstance(data, list) or not data:
+        raise ValueError("Expected a nonempty dialogue or trace")
+    messages = []
+    for row in data:
+        if "user_message" in row:
+            # A scripted trace starts with the counselor, followed by the user.
+            messages.extend([{"role": "assistant", "content": row["counselor_message"]},
+                             {"role": "user", "content": row["user_message"]}])
+        else:
+            messages.append({"role": row["role"], "content": row["content"]})
+    if not any(m["role"] == "assistant" for m in messages):
+        raise ValueError("No assistant replies to judge")
+    return messages
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="emolongbench")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("benchmark", help="run live sessions with the hosted simulator and judge")
     sim = sub.add_parser("simulate", help="run the two-stage simulated user")
     sim.add_argument("--profile", required=True)
     sim.add_argument("--counselor-file", required=True)
@@ -38,7 +57,10 @@ def main() -> None:
     metrics.add_argument("--output")
 
     args = parser.parse_args()
-    if args.command == "simulate":
+    if args.command == "benchmark":
+        from .benchmark import main as evaluate
+        evaluate()
+    elif args.command == "simulate":
         cfg = ModelConfig.from_env("SIMULATOR")
         simulator = PersonaSimulator(load_profile(args.profile), OpenAICompatibleClient(cfg), SimulationConfig(max_turns=args.max_turns, validate=not args.no_validate))
         result = simulator.run(_lines(args.counselor_file), args.output)
@@ -51,14 +73,7 @@ def main() -> None:
             dialogue = json.loads(content)
         except json.JSONDecodeError:
             dialogue = [json.loads(line) for line in content.splitlines() if line.strip()]
-        if dialogue and isinstance(dialogue[0], dict) and "user_message" in dialogue[0]:
-            converted = []
-            for item in dialogue:
-                converted.extend([
-                    {"role": "user", "content": item.get("counselor_message", "")},
-                    {"role": "assistant", "content": item.get("user_message", "")},
-                ])
-            dialogue = converted
+        dialogue = as_dialogue(dialogue)
         result = Judge(OpenAICompatibleClient(cfg), JudgeConfig()).score(dialogue)
         with open(args.output, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=2)

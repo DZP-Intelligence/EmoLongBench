@@ -108,12 +108,12 @@ def main() -> None:
             user_message = generated["user_message"]
             turns.append({"turn": len(turns) + 1, "user_message": user_message, "assistant_message": assistant, "simulator": generated})
             history.extend([{"role": "assistant", "content": assistant}, {"role": "user", "content": user_message}])
-        record = {"profile_index": index, "turns": len(turns), "summary": summarize_trace([t["simulator"] for t in turns])}
+        summary = summarize_trace([t["simulator"] for t in turns])
+        summary.pop("final_state", None)  # topic labels can contain private text
+        record = {"profile_index": index, "turns": len(turns), "summary": summary}
         if judge:
-            dialogue = []
-            for turn in turns:
-                dialogue.extend([{"role": "user", "content": turn["user_message"]}, {"role": "assistant", "content": turn["assistant_message"]}])
-            record["judge"] = _judge_aggregate(judge.score(dialogue, {"profile_index": index}), judge_config)
+            # history = U1 A1 ... Un An U(n+1). Drop the unanswered last user message.
+            record["judge"] = _judge_aggregate(judge.score(history[:-1], {"profile_index": index}), judge_config)
         records.append(record)
         print(f"completed profile {index}/{len(profile_paths)}")
     output = Path(args.output)

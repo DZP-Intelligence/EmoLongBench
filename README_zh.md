@@ -39,7 +39,13 @@
 | **用户状态** | 用户是否愿意继续交流，关系受挫后能否恢复，状态如何变化，以及处于良好状态的时间占比 | Retention、RRV、Slope/T、BAO |
 | **助手回复** | 助手能否理解用户的感受、从用户的角度回应，并尊重用户的边界 | 共情（TES）、以人为中心的支持（VPC）、支持边界（Boundary） |
 
-## 🚀 快速开始
+## Docker 实时评测
+
+在获得评测服务授权后，将 `.env.example` 复制为 `.env`，填写服务地址、令牌和待测模型的接口、模型名、密钥。执行 `docker compose run --rm --build emolongbench` 自动生成多轮对话并计算七项指标。结果写入 `outputs/<run>/scores.json`。首次可先用 1 张卡、3 轮验证。当前版本尚未开放公网服务。
+
+[本机双容器部署](docs/local-evaluation-zh.md) · [提示词模板](src/emolongbench/prompts/) · [指标说明](docs/architecture.md)
+
+## 合成数据示例
 
 ### 1. 离线分析示例对话
 
