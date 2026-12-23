@@ -19,7 +19,7 @@
 </p>
 
 <p>
-  <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="项目官网"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://arxiv.org/abs/2612.36213"><img src="docs/arxiv.svg?v=2" width="202" alt="arXiv"></a>
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="项目官网"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://arxiv.org/abs/2612.36213"><img src="docs/arxiv-paper.svg" width="202" alt="arXiv"></a>
 </p>
 
 <p>
