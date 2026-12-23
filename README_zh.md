@@ -19,7 +19,7 @@
 </p>
 
 <p>
-  <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="项目官网"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="#论文"><img src="docs/arxiv.svg" width="202" alt="arXiv 论文即将发布"></a>
+  <a href="https://dzp-intelligence.github.io/EmoLongBench/"><img src="docs/website.svg" width="202" alt="项目官网"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://arxiv.org/abs/2612.36213"><img src="docs/arxiv.svg" width="202" alt="arXiv:2612.36213"></a>
 </p>
 
 <p>
@@ -121,7 +121,21 @@ emolongbench judge --dialogue dialogue.json --output scores.json
 **EmoLongBench: Evaluating Emotional Support Across Long Conversations**<br>
 Yuxiang Chu, Ziheng Li, Mengxi Xiao, Yu Song, Erjun Xiao
 
-预印本发布后将在此更新 arXiv 链接。
+[arXiv:2612.36213](https://arxiv.org/abs/2612.36213) · [下载 BibTeX](site/EmoLongBench.bib)
+
+### 引用
+
+```bibtex
+@misc{chu2026emolongbenchevaluatingemotionalsupport,
+  title={EmoLongBench: Evaluating Emotional Support Across Long Conversations},
+  author={Yuxiang Chu and Ziheng Li and Mengxi Xiao and Yu Song and Erjun Xiao},
+  year={2026},
+  eprint={2612.36213},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2612.36213},
+}
+```
 
 ---
 

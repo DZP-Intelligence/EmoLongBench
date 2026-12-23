@@ -57,7 +57,7 @@ nav a[aria-current]::after{position:absolute;content:"";height:2px;bottom:-1px;l
 .language-toggle button:focus-visible{outline-offset:1px}
 .paper-button{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;border:1px solid #b4c7df;border-radius:6px;background:#f7f9fc;color:#51647c;font-size:14px;font-weight:580;line-height:20px;white-space:nowrap;opacity:1}
 .paper-button .icon{width:17px;height:17px}
-.paper-button:disabled{cursor:default}
+.paper-button:hover{color:var(--focus);border-color:currentColor}
 .menu,.mobile-options{display:none}
 .hero{display:grid;grid-template-columns:47.5% 48%;justify-content:space-between;align-items:center;padding:clamp(38px,3.6vw,56px) 0 clamp(38px,3.3vw,50px)}
 .hero-copy{padding-bottom:6px}

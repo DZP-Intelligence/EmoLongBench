@@ -4,7 +4,7 @@ Open `index.html` in a browser. The static page also works under a project subpa
 
 The language control in the top navigation switches the site between English and Simplified Chinese. The choice is saved in the browser for the next visit.
 
-The top navigation includes a disabled paper button until the arXiv version is available. When it is public, replace the placeholder in index.html with a link to the paper.
+The Paper button opens [arXiv:2612.36213](https://arxiv.org/abs/2612.36213). The footer links to the [BibTeX citation](EmoLongBench.bib).
 
 To serve the page locally from the repository root, run
 
